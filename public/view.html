@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Pastie - View Paste</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css">
+  <style>
+    :root {
+      --primary: #6366f1;
+      --bg: #0f172a;
+      --bg2: #1e293b;
+      --text: #e2e8f0;
+      --text2: #94a3b8;
+      --border: #334155;
+    }
+    
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+    
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+    }
+    
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 20px;
+    }
+    
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 20px 0;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 30px;
+    }
+    
+    .logo {
+      font-size: 28px;
+      font-weight: 700;
+      color: var(--primary);
+      text-decoration: none;
+    }
+    
+    .logo span {
+      color: var(--text);
+    }
+    
+    .back-link {
+      color: var(--text2);
+      text-decoration: none;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      transition: color 0.2s;
+    }
+    
+    .back-link:hover {
+      color: var(--text);
+    }
+    
+    .view-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 20px;
+      flex-wrap: wrap;
+      gap: 16px;
+    }
+    
+    .view-title {
+      font-size: 24px;
+      font-weight: 700;
+    }
+    
+    .view-meta {
+      display: flex;
+      gap: 16px;
+      color: var(--text2);
+      font-size: 14px;
+      flex-wrap: wrap;
+    }
+    
+    .meta-item {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    
+    .code-block {
+      background: var(--bg2);
+      border-radius: 12px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+    }
+    
+    .code-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 12px 16px;
+      background: rgba(0,0,0,0.2);
+      border-bottom: 1px solid var(--border);
+    }
+    
+    .code-lang {
+      font-size: 13px;
+      color: var(--text2);
+      background: rgba(99, 102, 241, 0.2);
+      color: var(--primary);
+      padding: 4px 12px;
+      border-radius: 4px;
+    }
+    
+    pre {
+      margin: 0;
+      padding: 16px;
+      overflow-x: auto;
+    }
+    
+    code {
+      font-family: 'Monaco', 'Menlo', 'Ubuntu Mono', monospace;
+      font-size: 14px;
+      line-height: 1.6;
+    }
+    
+    .actions {
+      display: flex;
+      gap: 12px;
+      margin-top: 20px;
+      flex-wrap: wrap;
+    }
+    
+    .btn {
+      padding: 10px 20px;
+      border: none;
+      border-radius: 8px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      text-decoration: none;
+    }
+    
+    .btn-primary {
+      background: var(--primary);
+      color: white;
+    }
+    
+    .btn-primary:hover {
+      background: #4f46e5;
+    }
+    
+    .btn-secondary {
+      background: var(--bg2);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+    
+    .btn-secondary:hover {
+      background: var(--border);
+    }
+    
+    .error {
+      text-align: center;
+      padding: 60px 20px;
+    }
+    
+    .error h2 {
+      font-size: 32px;
+      margin-bottom: 16px;
+    }
+    
+    .error p {
+      color: var(--text2);
+      margin-bottom: 24px;
+    }
+    
+    .copy-success {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      padding: 12px 20px;
+      background: #10b981;
+      color: white;
+      border-radius: 8px;
+      font-weight: 600;
+      opacity: 0;
+      transform: translateY(20px);
+      transition: all 0.3s;
+    }
+    
+    .copy-success.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <a href="/" class="logo">Pastie<span>.io</span></a>
+      <a href="/" class="back-link">← New Paste</a>
+    </header>
+    
+    <div id="content">
+      <div class="view-header">
+        <h1 class="view-title" id="pasteTitle">Loading...</h1>
+        <div class="view-meta">
+          <span class="meta-item" id="pasteLang"></span>
+          <span class="meta-item" id="pasteDate"></span>
+          <span class="meta-item" id="pasteViews"></span>
+        </div>
+      </div>
+      
+      <div class="code-block">
+        <div class="code-header">
+          <span class="code-lang" id="langLabel">Plain Text</span>
+          <span id="rawLink"></span>
+        </div>
+        <pre><code id="codeContent" class="language-plaintext"></code></pre>
+      </div>
+      
+      <div class="actions">
+        <button class="btn btn-primary" onclick="copyCode()">📋 Copy Code</button>
+        <a href="/" class="btn btn-secondary">+ New Paste</a>
+      </div>
+    </div>
+    
+    <div class="error" id="errorSection" style="display:none;">
+      <h2>😕 Paste Not Found</h2>
+      <p>This paste doesn't exist or has expired.</p>
+      <a href="/" class="btn btn-primary">Create New Paste</a>
+    </div>
+  </div>
+  
+  <div class="copy-success" id="copyToast">Copied!</div>
+  
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+  <script>
+    const pasteId = window.location.pathname.split('/').pop();
+    
+    async function loadPaste() {
+      const res = await fetch('/api/pastes/' + pasteId);
+      
+      if (!res.ok) {
+        document.getElementById('content').style.display = 'none';
+        document.getElementById('errorSection').style.display = 'block';
+        return;
+      }
+      
+      const paste = await res.json();
+      
+      document.title = paste.title || 'Untitled - Pastie';
+      document.getElementById('pasteTitle').textContent = paste.title || 'Untitled';
+      
+      const langDisplay = paste.language === 'plaintext' ? 'Plain Text' : paste.language;
+      document.getElementById('pasteLang').textContent = '📝 ' + langDisplay;
+      document.getElementById('langLabel').textContent = langDisplay;
+      document.getElementById('pasteDate').textContent = '🕐 ' + formatDate(paste.created_at);
+      document.getElementById('pasteViews').textContent = '👁 ' + paste.views + ' views';
+      
+      const codeEl = document.getElementById('codeContent');
+      codeEl.textContent = paste.content;
+      codeEl.className = 'language-' + paste.language;
+      
+      document.getElementById('rawLink').innerHTML = 
+        `<a href="/api/pastes/${pasteId}/raw" target="_blank" style="color: var(--text2); text-decoration: none; font-size: 13px;">View Raw</a>`;
+      
+      // Highlight code
+      hljs.highlightElement(codeEl);
+    }
+    
+    function copyCode() {
+      const codeEl = document.getElementById('codeContent');
+      navigator.clipboard.writeText(codeEl.textContent).then(() => {
+        const toast = document.getElementById('copyToast');
+        toast.classList.add('show');
+        setTimeout(() => toast.classList.remove('show'), 2000);
+      });
+    }
+    
+    function formatDate(dateStr) {
+      const date = new Date(dateStr);
+      return date.toLocaleDateString() + ' ' + date.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+    }
+    
+    loadPaste();
+  </script>
+</body>
+</html>

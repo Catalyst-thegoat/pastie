@@ -1,0 +1,518 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Pastie - Code Snippet Sharing</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css">
+  <style>
+    :root {
+      --primary: #6366f1;
+      --bg: #0f172a;
+      --bg2: #1e293b;
+      --text: #e2e8f0;
+      --text2: #94a3b8;
+      --border: #334155;
+      --success: #10b981;
+    }
+    
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+    
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+    }
+    
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 20px;
+    }
+    
+    /* Header */
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 20px 0;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 30px;
+    }
+    
+    .logo {
+      font-size: 28px;
+      font-weight: 700;
+      color: var(--primary);
+    }
+    
+    .logo span {
+      color: var(--text);
+    }
+    
+    .nav {
+      display: flex;
+      gap: 20px;
+    }
+    
+    .nav a {
+      color: var(--text2);
+      text-decoration: none;
+      transition: color 0.2s;
+    }
+    
+    .nav a:hover {
+      color: var(--text);
+    }
+    
+    /* Main Content */
+    .create-section {
+      margin-bottom: 40px;
+    }
+    
+    .section-title {
+      font-size: 20px;
+      margin-bottom: 16px;
+      color: var(--text);
+    }
+    
+    /* Form */
+    .form-group {
+      margin-bottom: 16px;
+    }
+    
+    .form-row {
+      display: flex;
+      gap: 16px;
+      margin-bottom: 16px;
+    }
+    
+    input[type="text"], select {
+      padding: 12px 16px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: var(--bg2);
+      color: var(--text);
+      font-size: 14px;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+    
+    input[type="text"]:focus, select:focus {
+      border-color: var(--primary);
+    }
+    
+    .form-row input[type="text"] {
+      flex: 1;
+    }
+    
+    select {
+      min-width: 150px;
+    }
+    
+    /* Editor */
+    .editor-container {
+      background: var(--bg2);
+      border-radius: 12px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+    }
+    
+    .editor-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 12px 16px;
+      background: rgba(0,0,0,0.2);
+      border-bottom: 1px solid var(--border);
+    }
+    
+    .editor-title {
+      color: var(--text2);
+      font-size: 13px;
+    }
+    
+    .editor {
+      width: 100%;
+      min-height: 400px;
+      padding: 16px;
+      background: transparent;
+      border: none;
+      color: var(--text);
+      font-family: 'Monaco', 'Menlo', 'Ubuntu Mono', monospace;
+      font-size: 14px;
+      line-height: 1.6;
+      resize: vertical;
+      outline: none;
+    }
+    
+    .editor::placeholder {
+      color: var(--text2);
+    }
+    
+    /* Actions */
+    .actions {
+      display: flex;
+      gap: 12px;
+      margin-top: 16px;
+      flex-wrap: wrap;
+    }
+    
+    .btn {
+      padding: 12px 24px;
+      border: none;
+      border-radius: 8px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    
+    .btn-primary {
+      background: var(--primary);
+      color: white;
+    }
+    
+    .btn-primary:hover {
+      background: #4f46e5;
+    }
+    
+    .btn-secondary {
+      background: var(--bg2);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+    
+    .btn-secondary:hover {
+      background: var(--border);
+    }
+    
+    /* Recent Pastes */
+    .pastes-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: 16px;
+    }
+    
+    .paste-card {
+      background: var(--bg2);
+      border-radius: 12px;
+      padding: 16px;
+      border: 1px solid var(--border);
+      transition: all 0.2s;
+      cursor: pointer;
+      text-decoration: none;
+      color: inherit;
+    }
+    
+    .paste-card:hover {
+      border-color: var(--primary);
+      transform: translateY(-2px);
+    }
+    
+    .paste-title {
+      font-weight: 600;
+      margin-bottom: 8px;
+      color: var(--text);
+    }
+    
+    .paste-meta {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12px;
+      color: var(--text2);
+    }
+    
+    .paste-lang {
+      background: rgba(99, 102, 241, 0.2);
+      color: var(--primary);
+      padding: 2px 8px;
+      border-radius: 4px;
+    }
+    
+    /* Stats */
+    .stats {
+      display: flex;
+      gap: 24px;
+      padding: 20px;
+      background: var(--bg2);
+      border-radius: 12px;
+      margin-bottom: 30px;
+    }
+    
+    .stat {
+      text-align: center;
+    }
+    
+    .stat-value {
+      font-size: 28px;
+      font-weight: 700;
+      color: var(--primary);
+    }
+    
+    .stat-label {
+      font-size: 13px;
+      color: var(--text2);
+    }
+    
+    /* View Page Styles */
+    .view-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 20px;
+    }
+    
+    .view-title {
+      font-size: 24px;
+      font-weight: 700;
+    }
+    
+    .view-meta {
+      display: flex;
+      gap: 16px;
+      color: var(--text2);
+      font-size: 14px;
+    }
+    
+    .code-block {
+      background: var(--bg2);
+      border-radius: 12px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+    }
+    
+    .code-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 12px 16px;
+      background: rgba(0,0,0,0.2);
+      border-bottom: 1px solid var(--border);
+    }
+    
+    .code-lang {
+      font-size: 13px;
+      color: var(--text2);
+    }
+    
+    pre {
+      margin: 0;
+      padding: 16px;
+      overflow-x: auto;
+    }
+    
+    code {
+      font-family: 'Monaco', 'Menlo', 'Ubuntu Mono', monospace;
+      font-size: 14px;
+      line-height: 1.6;
+    }
+    
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      padding: 16px 24px;
+      background: var(--success);
+      color: white;
+      border-radius: 8px;
+      font-weight: 600;
+      opacity: 0;
+      transform: translateY(20px);
+      transition: all 0.3s;
+      z-index: 1000;
+    }
+    
+    .toast.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="logo">Pastie<span>.io</span></div>
+      <nav class="nav">
+        <a href="/">New Paste</a>
+        <a href="/">Recent</a>
+        <a href="/api/stats">Stats</a>
+      </nav>
+    </header>
+    
+    <!-- Create Paste -->
+    <section class="create-section">
+      <h2 class="section-title">Share Code</h2>
+      
+      <form id="pasteForm">
+        <div class="form-row">
+          <input type="text" name="title" placeholder="Title (optional)">
+          <select name="language">
+            <option value="plaintext">Plain Text</option>
+            <option value="javascript">JavaScript</option>
+            <option value="typescript">TypeScript</option>
+            <option value="python">Python</option>
+            <option value="java">Java</option>
+            <option value="cpp">C++</option>
+            <option value="csharp">C#</option>
+            <option value="php">PHP</option>
+            <option value="ruby">Ruby</option>
+            <option value="go">Go</option>
+            <option value="rust">Rust</option>
+            <option value="swift">Swift</option>
+            <option value="sql">SQL</option>
+            <option value="html">HTML</option>
+            <option value="css">CSS</option>
+            <option value="json">JSON</option>
+            <option value="bash">Bash</option>
+            <option value="markdown">Markdown</option>
+          </select>
+          <select name="expires">
+            <option value="">Never expires</option>
+            <option value="1h">1 hour</option>
+            <option value="1d">1 day</option>
+            <option value="1w">1 week</option>
+          </select>
+        </div>
+        
+        <div class="editor-container">
+          <div class="editor-header">
+            <span class="editor-title">Paste your code here</span>
+          </div>
+          <textarea class="editor" name="content" id="editor" placeholder="// Paste your code here..."></textarea>
+        </div>
+        
+        <div class="actions">
+          <button type="submit" class="btn btn-primary">Create Paste</button>
+          <button type="button" class="btn btn-secondary" onclick="clearEditor()">Clear</button>
+        </div>
+      </form>
+    </section>
+    
+    <!-- Stats -->
+    <div class="stats" id="statsSection">
+      <div class="stat">
+        <div class="stat-value" id="totalPastes">0</div>
+        <div class="stat-label">Total Pastes</div>
+      </div>
+      <div class="stat">
+        <div class="stat-value" id="totalViews">0</div>
+        <div class="stat-label">Total Views</div>
+      </div>
+    </div>
+    
+    <!-- Recent Pastes -->
+    <section>
+      <h2 class="section-title">Recent Pastes</h2>
+      <div class="pastes-grid" id="recentPastes">
+        <!-- Populated by JS -->
+      </div>
+    </section>
+  </div>
+  
+  <div class="toast" id="toast"></div>
+  
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+  <script>
+    // Load stats
+    async function loadStats() {
+      try {
+        const res = await fetch('/api/stats');
+        const data = await res.json();
+        document.getElementById('totalPastes').textContent = data.total_pastes;
+        document.getElementById('totalViews').textContent = data.total_views;
+      } catch (e) {
+        console.log('Stats not available');
+      }
+    }
+    
+    // Load recent pastes
+    async function loadRecentPastes() {
+      try {
+        const res = await fetch('/api/pastes');
+        const pastes = await res.json();
+        
+        const grid = document.getElementById('recentPastes');
+        grid.innerHTML = pastes.map(paste => `
+          <a href="/view/${paste.id}" class="paste-card">
+            <div class="paste-title">${escapeHtml(paste.title || 'Untitled')}</div>
+            <div class="paste-meta">
+              <span class="paste-lang">${paste.language}</span>
+              <span>${formatDate(paste.created_at)}</span>
+            </div>
+          </a>
+        `).join('') || '<p style="color: var(--text2);">No pastes yet</p>';
+      } catch (e) {
+        console.log('Failed to load pastes');
+      }
+    }
+    
+    // Create paste
+    document.getElementById('pasteForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      
+      const formData = new FormData(e.target);
+      const data = {
+        title: formData.get('title'),
+        content: formData.get('content'),
+        language: formData.get('language'),
+        expires_in: formData.get('expires')
+      };
+      
+      if (!data.content.trim()) {
+        showToast('Please enter some code');
+        return;
+      }
+      
+      const res = await fetch('/api/pastes', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(data)
+      });
+      
+      const result = await res.json();
+      if (result.success) {
+        showToast('Paste created! URL: /' + result.id);
+        window.location.href = '/view/' + result.id;
+      }
+    });
+    
+    function clearEditor() {
+      document.getElementById('editor').value = '';
+    }
+    
+    function showToast(message) {
+      const toast = document.getElementById('toast');
+      toast.textContent = message;
+      toast.classList.add('show');
+      setTimeout(() => toast.classList.remove('show'), 3000);
+    }
+    
+    function escapeHtml(text) {
+      const div = document.createElement('div');
+      div.textContent = text;
+      return div.innerHTML;
+    }
+    
+    function formatDate(dateStr) {
+      const date = new Date(dateStr);
+      const now = new Date();
+      const diff = now - date;
+      if (diff < 60000) return 'just now';
+      if (diff < 3600000) return Math.floor(diff/60000) + 'm ago';
+      if (diff < 86400000) return Math.floor(diff/3600000) + 'h ago';
+      return date.toLocaleDateString();
+    }
+    
+    // Initialize
+    loadStats();
+    loadRecentPastes();
+  </script>
+</body>
+</html>

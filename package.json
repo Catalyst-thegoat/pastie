@@ -1,0 +1,16 @@
+{
+  "name": "pastie",
+  "version": "1.0.0",
+  "description": "Code snippet sharing platform",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node server.js"
+  },
+  "dependencies": {
+    "express": "^4.18.2",
+    "better-sqlite3": "^9.4.0",
+    "cookie-parser": "^1.4.6",
+    "highlight.js": "^11.9.0"
+  }
+}
